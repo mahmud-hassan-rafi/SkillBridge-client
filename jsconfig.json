@@ -1,23 +1,22 @@
 {
   "compilerOptions": {
-    "baseUrl": "src",
     "target": "esnext",
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "paths": {
-      "@components/*": ["components/*"],
-      "@pages/*": ["pages/*"],
-      "@context/*": ["context/*"],
-      "@assets/*": ["assets/*"],
-      "@layouts/*": ["layouts/*"],
-      "@stores/*": ["stores/*"],
-      "@services/*": ["services/*"],
-      "@utils/*": ["utils/*"],
-      "@features/*": ["features/*"],
-      "@routes/*": ["routes/*"],
-      "@skeleton/*": ["skeleton/*"],
-      "@hooks/*": ["hooks/*"],
-      "@providers/*": ["providers/*"]
+      "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@context/*": ["./src/context/*"],
+      "@assets/*": ["./src/assets/*"],
+      "@layouts/*": ["./src/layouts/*"],
+      "@stores/*": ["./src/stores/*"],
+      "@services/*": ["./src/services/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@features/*": ["./src/features/*"],
+      "@routes/*": ["./src/routes/*"],
+      "@skeleton/*": ["./src/skeleton/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@providers/*": ["./src/providers/*"]
     }
   },
   "exclude": ["node_modules", "dist"]
