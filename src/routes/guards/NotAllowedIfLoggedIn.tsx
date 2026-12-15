@@ -1,12 +1,12 @@
 import React from "react";
-import { useAppSelector } from "@stores/hooks";
 import { Navigate, useLocation } from "react-router-dom";
+import { authClient } from "../../lib/auth-client";
 
 const NotAllowedIfLoggedIn = ({ children }) => {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const user = authClient.useSession()?.data?.user;
   const location = useLocation();
 
-  if (isAuthenticated) {
+  if (user && Object.keys(user).length > 0) {
     const from = location.state?.from?.pathname;
 
     return <Navigate to={from || "/"} replace />;

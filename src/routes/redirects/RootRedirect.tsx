@@ -1,11 +1,11 @@
 import Loading from "@components/common/Loading";
 import React, { useEffect } from "react";
-import { useAppSelector } from "@stores/hooks";
 import { useNavigate } from "react-router-dom";
+import { authClient } from "../../lib/auth-client";
 
 const RootRedirect = ({ isLoading }) => {
   const navigate = useNavigate();
-  const user = useAppSelector((state) => state.auth.user);
+  const user = authClient?.useSession()?.data?.user;
 
   useEffect(() => {
     // don't redirect while the current user fetch is in progress

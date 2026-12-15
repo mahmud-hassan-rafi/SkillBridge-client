@@ -1,19 +1,25 @@
-import React, { useState } from "react";
-import { useAppSelector } from "@stores/hooks";
+import React, { useCallback, useState } from "react";
 import { IoMdSettings } from "react-icons/io";
 import { PiSignOut } from "react-icons/pi";
 import { useAppContext } from "@hooks/ContextHook";
-import { useLogoutMutation } from "@features/auth/authApi";
 import { useNavigate } from "react-router-dom";
 import { RxCross2 } from "react-icons/rx";
 import { MdDone } from "react-icons/md";
+import { authClient } from "../../lib/auth-client";
 
 const Profile = ({ setClickOnProfile, profilePosition, setManageAccount }) => {
   const navigate = useNavigate();
-  const [logout] = useLogoutMutation();
   const [clickOnLogout, setClickOnLogout] = useState(false);
-  const user = useAppSelector((state) => state.auth.user);
+  const user = authClient.useSession().data?.user;
   const { capitalize } = useAppContext();
+
+  const handleLogout = useCallback(async () => {
+    await authClient.signOut({
+      callbackURL: "/",
+    });
+    setClickOnProfile(false);
+    navigate("/");
+  }, [navigate, setClickOnProfile]);
 
   return (
     <div
@@ -34,15 +40,14 @@ const Profile = ({ setClickOnProfile, profilePosition, setManageAccount }) => {
           <span className="flex w-[15%] items-center justify-center">
             <img
               loading="lazy"
-              src={user?.imageUrl}
+              src={typeof user?.image === "string" ? user?.image : undefined}
               alt=""
               className="profile_image rounded-full"
             />
           </span>
           <span className="flex flex-col w-[85%]">
             <h2 className="text-base font-normal text-gray-900/70">
-              {capitalize(user?.fullname?.firstname)}{" "}
-              {capitalize(user?.fullname?.lastname)}
+              {capitalize(user?.firstname)} {capitalize(user?.lastname)}
             </h2>
             <p className="text-sm text-gray-900/60"> {user?.email} </p>
           </span>
@@ -83,11 +88,7 @@ const Profile = ({ setClickOnProfile, profilePosition, setManageAccount }) => {
                 {/* tick icon */}
                 <MdDone
                   className="size-5 text-green-800/80 cursor-pointer rounded-full hover:bg-black/5"
-                  onClick={() => {
-                    logout();
-                    setClickOnProfile(false);
-                    navigate("/");
-                  }}
+                  onClick={handleLogout}
                 />
                 {/* cross icon */}
                 <RxCross2

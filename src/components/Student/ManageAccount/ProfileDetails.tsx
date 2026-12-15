@@ -1,6 +1,5 @@
 import { useAppContext } from "@hooks/ContextHook";
 import React, { useState } from "react";
-import { useAppSelector } from "@stores/hooks";
 import { LuUserRoundPen } from "react-icons/lu";
 import { HiOutlineDotsHorizontal } from "react-icons/hi";
 import { FiPlus } from "react-icons/fi";
@@ -9,10 +8,11 @@ import { assets } from "@assets/assets";
 import UpdateProfileTab from "./update/UpdateProfileTab";
 import UpdateEmailTab from "./update/UpdateEmailTab";
 import { FaPenToSquare } from "react-icons/fa6";
+import { authClient } from "../../../lib/auth-client";
 
 const ProfileDetails = () => {
-  const user = useAppSelector((state) => state.auth.user);
   const { capitalize, setManageAccount } = useAppContext();
+  const user = authClient.useSession()?.data?.user;
   const [clickOnUpdateProfile, setClickOnUpdateProfile] = useState(false);
   const [clickOnUpdateEmail, setClickOnUpdateEmail] = useState(false);
 
@@ -36,13 +36,12 @@ const ProfileDetails = () => {
         <span className="hidden sm:flex gap-3 items-center min-w-0">
           <img
             loading="lazy"
-            src={user?.imageUrl}
+            src={typeof user?.image === "string" ? user?.image : undefined}
             alt=""
             className="profile_image rounded-full shrink-0"
           />
           <h6 className="text-sm font-medium truncate">
-            {capitalize(user?.fullname?.firstname)}{" "}
-            {capitalize(user?.fullname?.lastname)}
+            {capitalize(user?.firstname)} {capitalize(user?.lastname)}
           </h6>
         </span>
         <span
@@ -61,13 +60,12 @@ const ProfileDetails = () => {
         <span className="flex sm:hidden gap-3 items-center min-w-0 col-span-2">
           <img
             loading="lazy"
-            src={user?.imageUrl}
-            alt=""
+            src={typeof user?.image === "string" ? user?.image : undefined}
+            alt="user avater"
             className="size-10 rounded-full shrink-0"
           />
           <h6 className="text-sm font-medium min-w-0 truncate">
-            {capitalize(user?.fullname?.firstname)}{" "}
-            {capitalize(user?.fullname?.lastname)}
+            {capitalize(user?.firstname)} {capitalize(user?.lastname)}
           </h6>
         </span>
       </div>

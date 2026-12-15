@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 
-const LoggedIn = ({ setClickOnProfile, setProfilePosition, auth }) => {
+const LoggedIn = ({ setClickOnProfile, setProfilePosition, session }) => {
   const profilePictureRef = useRef<HTMLImageElement | null>(null);
 
   const onClickHandler = (e) => {
@@ -29,7 +29,7 @@ const LoggedIn = ({ setClickOnProfile, setProfilePosition, auth }) => {
       </div>
       <img
         loading="lazy"
-        src={auth?.user?.imageUrl}
+        src={session?.user?.image}
         alt=""
         className="w-10 h-10 rounded-full ml-5 cursor-pointer shadow"
         onClick={onClickHandler}

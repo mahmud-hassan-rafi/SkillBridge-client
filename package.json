@@ -30,6 +30,7 @@
     "react-youtube": "^10.1.0",
     "socket.io-client": "^4.8.3",
     "tailwindcss": "^4.1.17",
+    "ua-parser-js": "^2.0.11",
     "uniqid": "^5.4.0"
   },
   "devDependencies": {

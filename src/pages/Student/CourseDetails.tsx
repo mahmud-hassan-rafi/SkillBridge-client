@@ -53,6 +53,8 @@ const CourseDetails = () => {
         return course._id === id;
       });
 
+      console.log(findCourse);
+
       setCourseData(findCourse ?? null);
     })();
   }, [allCourses, id, isLoading]);
@@ -120,8 +122,7 @@ bg-linear-to-b from-cyan-100/70"
           <p className="text-sm">
             Course by{" "}
             <span className="text-blue-600 underline cursor-pointer">
-              {courseData?.educator?.fullname &&
-                Object.values(courseData?.educator?.fullname).join(" ")}
+              {courseData?.educator?.name && courseData?.educator?.name}
             </span>
           </p>
           {/* course structure components*/}

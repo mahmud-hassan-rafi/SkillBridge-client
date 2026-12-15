@@ -13,12 +13,14 @@ import CardExpiryField from "./CardExpiryField";
 import CardCvcField from "./CardCvcField";
 import PayButton from "./PayButton";
 import PaymentSkeleton from "@skeleton/PaymentSkeleton";
+import { authClient } from "../../../../lib/auth-client";
+import type { StripeError } from "@stripe/stripe-js";
 
 const CheckoutForm = ({ id, courseData }) => {
   const stripe = useStripe();
   const elements = useElements();
   const clientSecret = useAppSelector((state) => state.payment.clientSecret);
-  const user = useAppSelector((state) => state.auth.user);
+  const user = authClient.useSession()?.data?.user;
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -68,40 +70,44 @@ const CheckoutForm = ({ id, courseData }) => {
       console.log(hasErrors);
       if (hasErrors) return;
 
-      setLoading(true);
+      try {
+        setLoading(true);
 
-      const cardNumber = elements.getElement(CardNumberElement);
-      if (!cardNumber) {
-        setLoading(false);
-        return;
-      }
-
-      const { error, paymentIntent } = await stripe.confirmCardPayment(
-        clientSecret,
-        {
-          payment_method: {
-            card: cardNumber,
-            billing_details: {
-              name: `${user?.fullname?.firstname ?? ""} ${
-                user?.fullname?.lastname ?? ""
-              }`.trim(),
-              email: user?.email,
+        const cardNumber = elements.getElement(CardNumberElement);
+        if (!cardNumber) {
+          setLoading(false);
+          return;
+        }
+        const { error, paymentIntent } = await stripe.confirmCardPayment(
+          clientSecret,
+          {
+            payment_method: {
+              card: cardNumber,
+              billing_details: {
+                name: `${user?.firstname ?? ""} ${user?.lastname ?? ""}`.trim(),
+                email: user?.email,
+              },
             },
           },
-        },
-      );
+        );
 
-      if (error) {
+        if (error) {
+          throw error;
+        }
+
+        if (paymentIntent?.status === "succeeded") {
+          navigate("/course/enroll/payment-success", { replace: true });
+        }
+      } catch (error: unknown) {
         console.error(error);
 
-        if (error.code === "payment_intent_unexpected_state") {
+        const stripeError = error as StripeError;
+        if (stripeError.code === "payment_intent_unexpected_state") {
           return navigate(`/course/${id}`, { replace: true });
         }
-      } else if (paymentIntent?.status === "succeeded") {
-        navigate("/course/enroll/payment-success", { replace: true });
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     },
     [emptyInput, user, navigate, clientSecret, elements, stripe, id],
   );

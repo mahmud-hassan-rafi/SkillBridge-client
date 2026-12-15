@@ -34,9 +34,7 @@ const CourseCard = ({ course }) => {
         <h3 className="font-semibold text-base line-clamp-2">
           {course.courseTitle}
         </h3>
-        <p className="text-gray-500">
-          {Object.values(course?.educator?.fullname).join(" ")}
-        </p>
+        <p className="text-gray-500">{course?.educator?.name}</p>
         <div className="flex items-center space-x-2">
           <p>{calculateAvarageRating(course)}</p>
           <div className="flex">

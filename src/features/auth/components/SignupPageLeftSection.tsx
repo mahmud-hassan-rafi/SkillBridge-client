@@ -1,7 +1,12 @@
-import React, { useCallback, useState } from "react";
+import React, {
+  useCallback,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { errorNotify, successNotify } from "@utils/toast-notify/toastify";
-import { useRegisterMutation } from "@features/auth/authApi";
+// import { useRegisterMutation } from "@features/auth/authApi";
 import { assets } from "@assets/assets";
 import {
   LuCheck,
@@ -16,59 +21,64 @@ import ContinueWithGoogleButton from "./ContinueWithGoogleButton";
 import ContinueWithGithubButton from "./ContinueWithGithubButton";
 import { useAppContext } from "@hooks/ContextHook";
 import { getApiErrorMessage } from "@utils/apiError";
+import { authClient } from "../../../lib/auth-client";
+
+interface SignupUserData {
+  firstname: string;
+  lastname: string;
+  email: string;
+  password: string;
+  gender: string;
+  image: string;
+  role: "student";
+}
+
+interface SignupChangeEvent {
+  target: {
+    name: string;
+    value: string;
+  };
+}
 
 const SignupPageLeftSection = () => {
   const navigate = useNavigate();
-  const [registerStudent, { isLoading }] = useRegisterMutation();
+  // const [registerStudent, { isLoading }] = useRegisterMutation();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const { capitalize } = useAppContext();
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isTermsChecked, setIsTermsChecked] = useState(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState<boolean>(false);
+  const [isTermsChecked, setIsTermsChecked] = useState<boolean>(false);
 
-  const [userData, setUserData] = useState({
-    fullname: {
-      firstname: "",
-      lastname: "",
-    },
+  const [userData, setUserData] = useState<SignupUserData>({
+    firstname: "",
+    lastname: "",
     email: "",
     password: "",
     gender: "",
     role: "student",
+    image: "",
   });
 
-  const isPasswordMatchWithConfirm =
+  const isPasswordMatchWithConfirm: boolean =
     userData?.password?.length > 0 &&
     confirmPassword.length > 0 &&
     userData.password === confirmPassword
       ? true
       : false;
 
-  const handleOnChange = useCallback((e) => {
+  const handleOnChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-
-    // fullname.firstname -> ["fullname", "firstname"]
-    const keys = name.split(".");
 
     setUserData((prev) => {
       // normal field
-      if (keys.length === 1) {
-        return { ...prev, [name]: value };
-      }
-
-      // nested field
-      return {
-        ...prev,
-        [keys[0]]: {
-          ...prev[keys[0]],
-          [keys[1]]: value,
-        },
-      };
+      return { ...prev, [name]: value };
     });
   }, []);
 
-  const handleOnSubmit = async (event) => {
+  const handleOnSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     console.log("on handle submit function");
     if (!isPasswordMatchWithConfirm) {
@@ -81,26 +91,38 @@ const SignupPageLeftSection = () => {
     }
 
     try {
-      const res = await registerStudent({
+      setIsLoading(true);
+      const { data, error } = await authClient.signUp.email({
         ...userData,
-        imageUrl:
-          userData.gender === "male" ? assets?.male_user : assets?.female_user,
-      }).unwrap();
-      successNotify(res?.message);
+        name: `${userData.firstname + " " + userData.lastname}`,
+        image:
+          userData.gender === "male"
+            ? "/avater/male-user.jpg"
+            : "avater/female-user.jpg",
+      });
 
-      setUserData({
-        fullname: {
+      if (error) {
+        throw error;
+      }
+
+      if (data) {
+        successNotify("Signup successfull");
+        setUserData({
           firstname: "",
           lastname: "",
-        },
-        email: "",
-        password: "",
-        gender: "",
-        role: "student",
-      });
-      navigate("/");
+          email: "",
+          password: "",
+          gender: "",
+          role: "student",
+          image: "",
+        });
+        // setIsLoading(false);
+        navigate("/");
+      }
     } catch (error) {
       errorNotify(getApiErrorMessage(error));
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -149,8 +171,8 @@ const SignupPageLeftSection = () => {
 
             <input
               type="text"
-              name="fullname.firstname"
-              value={userData?.fullname?.firstname}
+              name="firstname"
+              value={userData?.firstname}
               onChange={handleOnChange}
               required
               placeholder="First Name"
@@ -167,8 +189,8 @@ const SignupPageLeftSection = () => {
 
             <input
               type="text"
-              name="fullname.lastname"
-              value={userData?.fullname?.lastname}
+              name="lastname"
+              value={userData?.lastname}
               onChange={handleOnChange}
               required
               placeholder="Last Name"

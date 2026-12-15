@@ -28,7 +28,7 @@ export interface CourseInput {
   earnings?: number;
   createdAt?: string;
   courseThumbnail?: { url?: string; public_id?: string } | File | null;
-  educator?: { fullname?: { firstname?: string; lastname?: string } } | null;
+  educator?: { name: string; firstname?: string; lastname?: string } | null;
 }
 
 export interface AppContextValue {

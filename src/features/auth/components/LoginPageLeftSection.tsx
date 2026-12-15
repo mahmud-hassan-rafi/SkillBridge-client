@@ -1,24 +1,28 @@
-import React, { useCallback, useState } from "react";
+import React, {
+  useCallback,
+  useState,
+  type EventHandler,
+  type FormEventHandler,
+} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LuArrowRight, LuEye, LuEyeOff, LuLock, LuMail } from "react-icons/lu";
 import { assets } from "@assets/assets";
-import { useLoginMutation } from "../authApi";
 import { errorNotify } from "@utils/toast-notify/toastify";
 import { getApiErrorMessage } from "@utils/apiError";
 import SignupPageSectionDivider from "./SignupPageSectionDivider";
 import ContinueWithGoogleButton from "./ContinueWithGoogleButton";
 import ContinueWithGithubButton from "./ContinueWithGithubButton";
+import { authClient } from "../../../lib/auth-client";
 
 const LoginPageLeftSection = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [userData, setUserData] = useState({
     email: "",
     password: "",
   });
   const navigate = useNavigate();
-
-  const [login, { isLoading }] = useLoginMutation();
 
   const handleOnChange = useCallback((e) => {
     const { name, value } = e.target;
@@ -30,13 +34,20 @@ const LoginPageLeftSection = () => {
     async (event) => {
       event.preventDefault();
       try {
-        await login({ ...userData, role: "student" }).unwrap(); // unwrap()
+        setIsLoading(true);
+        const { error } = await authClient.signIn.email(userData);
+        if (error) {
+          throw error;
+        }
+
         setUserData({ email: "", password: "" });
       } catch (error) {
         errorNotify(getApiErrorMessage(error));
+      } finally {
+        setIsLoading(false);
       }
     },
-    [setUserData, userData, login],
+    [setUserData, userData],
   );
 
   return (

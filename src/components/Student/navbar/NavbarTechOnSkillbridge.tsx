@@ -1,11 +1,11 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 
-const NavbarTechOnSkillbridge = ({ auth }) => {
+const NavbarTechOnSkillbridge = ({ session }) => {
   return (
     <NavLink
       to={
-        auth?.user?.role === "instructor"
+        session?.user?.role === "instructor"
           ? "/instructor/dashboard"
           : "/become-instructor"
       }

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useAppSelector } from "@stores/hooks";
 import { NavLink, useLocation } from "react-router-dom";
 import Profile from "../Profile";
 import ManageAccount from "../ManageAccount/ManageAccount";
@@ -13,9 +12,10 @@ import NavbarLogo from "./NavbarLogo";
 import NavbarBrowseCourses from "./NavbarBrowseCourses";
 import NavbarSearchbar from "./NavbarSearchbar";
 import NavbarTechOnSkillbridge from "./NavbarTechOnSkillbridge";
+import { authClient } from "../../../lib/auth-client";
 
 const Navbar = () => {
-  const auth = useAppSelector((state) => state.auth);
+  const { data: session } = authClient.useSession();
   const location = useLocation();
 
   const isCourseListPath = location.pathname.includes("/course-list");
@@ -97,7 +97,7 @@ const Navbar = () => {
             {/* searchbar*/}
             {isScrolled && <NavbarSearchbar />}
             {/* teach on skillbridge */}
-            <NavbarTechOnSkillbridge auth={auth} />
+            <NavbarTechOnSkillbridge session={session} />
             {/* about */}
             {!isScrolled && (
               <NavLink
@@ -122,9 +122,9 @@ const Navbar = () => {
           </div>
           {/* desktop view  */}{" "}
           <div className="flex items-center gap-5 text-gray-800">
-            {auth?.isAuthenticated ? (
+            {session?.user ? (
               <NavbarIfLoggedIn
-                auth={auth}
+                session={session}
                 setClickOnProfile={setClickOnProfile}
                 setProfilePosition={setProfilePosition}
               />
